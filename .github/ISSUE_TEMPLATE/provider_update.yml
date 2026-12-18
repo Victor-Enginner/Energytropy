@@ -1,0 +1,55 @@
+name: Provider or model update
+description: Add, correct, or remove a free-tier provider or model in the catalog.
+labels: [catalog]
+body:
+  - type: input
+    id: provider
+    attributes:
+      label: Provider
+      placeholder: e.g. Google AI Studio
+    validations:
+      required: true
+  - type: dropdown
+    id: change
+    attributes:
+      label: Change type
+      options:
+        - Add a model
+        - Correct a model id or limit
+        - Remove a model or provider
+        - New provider
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Official source URL
+      description: Provider docs or pricing/rate-limit page that supports this change.
+      placeholder: https://...
+    validations:
+      required: true
+  - type: input
+    id: verified
+    attributes:
+      label: Verified at
+      description: Date you checked, YYYY-MM-DD.
+      placeholder: "2026-12-17"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Exact `upstream` id, context/output size, tools/vision support, limits, and any caveats.
+      render: yaml
+    validations:
+      required: true
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Checklist
+      options:
+        - label: This is an official free tier (not a trial credit, cookie scraping, or account sharing).
+          required: true
+        - label: I did not include any API key or secret.
+          required: true

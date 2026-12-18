@@ -1,0 +1,5 @@
+{"id":"json-shape","prompt":"Return only a JSON object with keys ok (boolean true) and tool (string \"energytropy\"). No markdown fences.","expect":{"type":"json"}}
+{"id":"typescript-bug","prompt":"A TypeScript function returns undefined because it reads items[index] without a guard. In two sentences, name the bug and the fix. End with the exact word FIXED.","expect":{"type":"contains","value":"FIXED"}}
+{"id":"regex-extract","prompt":"Extract the version from the string \"energy@0.1.0\" and return only the version, with no punctuation or explanation.","expect":{"type":"regex","value":"^0\\.1\\.0$"}}
+{"id":"diff-review","prompt":"Review this change in one paragraph: a CLI adds a --force flag that overwrites user files without a backup. Mention the risk and one safer alternative.","expect":{"type":"any"}}
+{"id":"fallback-plan","prompt":"List three ordered fallback options for a coding agent when the first free model hits a daily quota. Keep each option under eight words.","expect":{"type":"any"}}

@@ -1,0 +1,19 @@
+id: reasoning
+description: Planning, architecture, debugging, and long-context analysis.
+weights:
+  coding: 0.3
+  reasoning: 0.25
+  context: 0.2
+  reliability: 0.15
+  speed: 0.05
+  free: 0.05
+filters:
+  require_tools: true
+  min_context: 128000
+  privacy: any
+  tiers:
+    - local
+    - free
+    - trial
+  exclude: []
+max_candidates: 6

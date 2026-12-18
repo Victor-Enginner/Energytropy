@@ -1,0 +1,350 @@
+# Energytropy provider catalog.
+#
+# This is a snapshot, not a promise. Free tiers change without notice.
+# Each model carries a source and verified_at when the entry was checked.
+# Scores are editorial (0-5) and exist to make routing explicit, not to
+# replace your own benchmark.
+
+version: 1
+updated_at: "2026-12-17"
+
+providers:
+  - id: google-ai-studio
+    name: Google AI Studio
+    kind: openai-compatible
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+    auth:
+      type: env
+      name: GEMINI_API_KEY
+    tier: free
+    privacy: remote
+    docs: https://ai.google.dev/gemini-api/docs/openai
+    notes: "Free-tier quotas vary by model and project. Free-tier content may be used to improve Google products."
+    models:
+      - id: gemini-3.8-flash
+        upstream: gemini-3.8-flash
+        name: Gemini 3.8 Flash
+        context: 1000000
+        output: 65536
+        tools: true
+        vision: true
+        reasoning: true
+        coding: 4
+        speed: 5
+        reliability: 4
+        limits:
+          rpm: 10
+          rpd: 20
+          notes: "Illustrative; check AI Studio for your project."
+        source: https://ai.google.dev/gemini-api/docs/pricing
+        verified_at: "2026-12-17"
+      - id: gemini-3.5-flash
+        upstream: gemini-3.5-flash
+        name: Gemini 3.5 Flash
+        context: 1000000
+        output: 65536
+        tools: true
+        vision: true
+        reasoning: true
+        coding: 3
+        speed: 5
+        reliability: 4
+        limits:
+          rpm: 10
+          rpd: 20
+        source: https://ai.google.dev/gemini-api/docs/pricing
+        verified_at: "2026-12-17"
+
+  - id: groq
+    name: Groq
+    kind: openai-compatible
+    base_url: https://api.groq.com/openai/v1
+    auth:
+      type: env
+      name: GROQ_API_KEY
+    tier: free
+    privacy: remote
+    docs: https://console.groq.com/docs/openai
+    notes: "Very fast; daily limits are small. Limits vary by model."
+    models:
+      - id: gpt-oss-120b
+        upstream: openai/gpt-oss-120b
+        name: GPT-OSS 120B
+        context: 131072
+        output: 32768
+        tools: true
+        vision: false
+        reasoning: true
+        coding: 4
+        speed: 5
+        reliability: 4
+        limits:
+          rpm: 30
+          rpd: 1000
+        source: https://console.groq.com/docs/rate-limits
+        verified_at: "2026-12-17"
+      - id: qwen3.8-27b
+        upstream: qwen/qwen3.8-27b
+        name: Qwen3.8 27B
+        context: 262144
+        output: 32768
+        tools: true
+        vision: true
+        reasoning: true
+        coding: 4
+        speed: 5
+        reliability: 4
+        limits:
+          rpm: 30
+          rpd: 1000
+        source: https://console.groq.com/docs/rate-limits
+        verified_at: "2026-12-17"
+
+  - id: nvidia-nim
+    name: NVIDIA NIM
+    kind: openai-compatible
+    base_url: https://integrate.api.nvidia.com/v1
+    auth:
+      type: env
+      name: NVIDIA_API_KEY
+    tier: free
+    privacy: remote
+    docs: https://build.nvidia.com/
+    notes: "Phone verification is commonly required. Model ids are the NIM catalog ids."
+    models:
+      - id: glm-5.3-flash
+        upstream: zai-org/glm-5.3-flash
+        name: GLM 5.3 Flash
+        context: 1000000
+        output: 32768
+        tools: true
+        vision: false
+        reasoning: true
+        coding: 4
+        speed: 4
+        reliability: 4
+        limits:
+          rpm: 40
+          notes: "40 requests/minute on the free catalog."
+        source: https://build.nvidia.com/
+        verified_at: "2026-12-17"
+      - id: nemotron-3-ultra-550b
+        upstream: nvidia/nemotron-3-ultra-550b
+        name: Nemotron 3 Ultra 550B
+        context: 1000000
+        output: 32768
+        tools: true
+        vision: false
+        reasoning: true
+        coding: 4
+        speed: 3
+        reliability: 4
+        limits:
+          rpm: 40
+        source: https://build.nvidia.com/
+        verified_at: "2026-12-17"
+
+  - id: cloudflare-workers-ai
+    name: Cloudflare Workers AI
+    kind: openai-compatible
+    base_url: https://api.cloudflare.com/client/v4/accounts/ACCOUNT_ID/ai/v1
+    auth:
+      type: env
+      name: CLOUDFLARE_API_TOKEN
+    tier: free
+    privacy: remote
+    docs: https://developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility/
+    notes: "Replace ACCOUNT_ID in the base URL. Free allocation is 10,000 Neurons/day."
+    models:
+      - id: qwen3.8-27b
+        upstream: "@cf/qwen/qwen3.8-27b"
+        name: Qwen3.8 27B
+        context: 262144
+        output: 32768
+        tools: true
+        vision: true
+        reasoning: true
+        coding: 4
+        speed: 4
+        reliability: 3
+        limits:
+          notes: "Shared 10,000 Neurons/day; 300 requests/min default."
+        source: https://developers.cloudflare.com/workers-ai/platform/pricing/
+        verified_at: "2026-12-17"
+
+  - id: openrouter
+    name: OpenRouter
+    kind: gateway
+    base_url: https://openrouter.ai/api/v1
+    auth:
+      type: env
+      name: OPENROUTER_API_KEY
+    tier: free
+    privacy: remote
+    docs: https://openrouter.ai/docs
+    notes: "Use model ids ending in :free. 20 RPM; 50 RPD until 10 credits are purchased lifetime."
+    models:
+      - id: free
+        upstream: openrouter/free
+        name: OpenRouter Free Router
+        context: 128000
+        output: 32768
+        tools: true
+        vision: false
+        reasoning: true
+        coding: 3
+        speed: 3
+        reliability: 2
+        limits:
+          rpm: 20
+          rpd: 50
+        source: https://openrouter.ai/docs/api-reference/limits
+        verified_at: "2026-12-17"
+
+  - id: kilo-gateway
+    name: Kilo Gateway
+    kind: gateway
+    base_url: https://ai-gateway.kilo.ai/api/v1
+    tier: free
+    privacy: remote
+    docs: https://kilo.ai/docs/gateway/models-and-providers
+    notes: "Anonymous free models: 200 requests/hour per IP. No account required."
+    models:
+      - id: auto-free
+        upstream: kilo-auto/free
+        name: Kilo Auto Free
+        context: 128000
+        output: 32768
+        tools: true
+        vision: false
+        reasoning: false
+        coding: 3
+        speed: 3
+        reliability: 2
+        limits:
+          notes: "200 requests/hour per IP, anonymous."
+        source: https://kilo.ai/docs/gateway/authentication
+        verified_at: "2026-12-17"
+
+  - id: zai
+    name: Z.ai (Zhipu)
+    kind: openai-compatible
+    base_url: https://api.z.ai/api/paas/v4
+    auth:
+      type: env
+      name: ZAI_API_KEY
+    tier: free
+    privacy: remote
+    docs: https://docs.z.ai/guides/overview/quick-start
+    notes: "GLM Flash models are free on the international site; concurrency is capped."
+    models:
+      - id: glm-5.3-flash
+        upstream: glm-5.3-flash
+        name: GLM 5.3 Flash
+        context: 200000
+        output: 32768
+        tools: true
+        vision: false
+        reasoning: true
+        coding: 4
+        speed: 4
+        reliability: 4
+        limits:
+          notes: "Free Flash tier; concurrency cap."
+        source: https://docs.z.ai/guides/overview/pricing
+        verified_at: "2026-12-17"
+
+  - id: cerebras
+    name: Cerebras
+    kind: openai-compatible
+    base_url: https://api.cerebras.ai/v1
+    auth:
+      type: env
+      name: CEREBRAS_API_KEY
+    tier: trial
+    privacy: remote
+    docs: https://inference-docs.cerebras.ai/resources/openai
+    notes: "$5 trial credit; a verified payment method is commonly required."
+    models:
+      - id: qwen3.8-27b
+        upstream: qwen-3.8-27b
+        name: Qwen3.8 27B
+        context: 131072
+        output: 32768
+        tools: true
+        vision: false
+        reasoning: true
+        coding: 4
+        speed: 5
+        reliability: 4
+        limits:
+          notes: "$5 trial credit; rate limits vary."
+        source: https://inference-docs.cerebras.ai/support/rate-limits
+        verified_at: "2026-12-17"
+
+  - id: ollama
+    name: Ollama
+    kind: local
+    base_url: http://127.0.0.1:11434/v1
+    tier: local
+    privacy: local
+    docs: https://ollama.com/
+    notes: "Local OpenAI-compatible server. Set num_ctx >= 64k for agent work."
+    models:
+      - id: qwen3-coder-30b
+        upstream: qwen3-coder:30b
+        name: Qwen3-Coder 30B
+        context: 131072
+        output: 32768
+        tools: true
+        vision: false
+        reasoning: true
+        coding: 4
+        speed: 2
+        reliability: 5
+        notes: "Needs enough RAM/VRAM for the chosen quantization."
+      - id: deepseek-v4
+        upstream: deepseek-v4:latest
+        name: DeepSeek V4
+        context: 131072
+        output: 32768
+        tools: true
+        vision: false
+        reasoning: true
+        coding: 4
+        speed: 1
+        reliability: 5
+        notes: "Local size and speed depend on hardware."
+      - id: devstral-24b
+        upstream: devstral:24b
+        name: Devstral 24B
+        context: 131072
+        output: 32768
+        tools: true
+        vision: false
+        reasoning: false
+        coding: 3
+        speed: 2
+        reliability: 5
+
+  - id: lmstudio
+    name: LM Studio
+    kind: local
+    base_url: http://127.0.0.1:1234/v1
+    tier: local
+    privacy: local
+    docs: https://lmstudio.ai/
+    notes: "Start the local server and load a tool-calling model."
+    models:
+      - id: local-model
+        upstream: local-model
+        name: Local model
+        context: 65536
+        output: 16384
+        tools: true
+        vision: false
+        reasoning: false
+        coding: 3
+        speed: 2
+        reliability: 4
+        notes: "Replace with the model id exposed by your LM Studio server."

@@ -1,0 +1,66 @@
+name: Bug report
+description: Something in the CLI, catalog, or generated config is wrong.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Do **not** include API keys, `.env` values, or private code.
+        For security issues, use the Security tab instead of a public issue.
+  - type: input
+    id: version
+    attributes:
+      label: Energytropy version
+      description: Output of `energy version`
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - macOS
+        - Linux
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: node
+    attributes:
+      label: Node.js version
+      description: Output of `node --version`
+    validations:
+      required: true
+  - type: dropdown
+    id: command
+    attributes:
+      label: Command
+      options:
+        - catalog
+        - plan
+        - init
+        - doctor
+        - bench
+        - other
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Exact command and the relevant output (redact keys and paths if needed).
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Extra context
+      description: Gateway used (OmniRoute version), provider involved, anything else relevant.

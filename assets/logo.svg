@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="Energytropy logo">
+  <rect width="256" height="256" rx="24" fill="#0B0D10"/>
+  <rect x="16" y="16" width="224" height="224" rx="12" fill="none" stroke="#1F2630"/>
+  <path d="M64 72 H192 M64 128 H160 M64 184 H192" stroke="#4AF2A1" stroke-width="16" stroke-linecap="square"/>
+  <path d="M176 56 L80 200" stroke="#FF4D5E" stroke-width="10" stroke-linecap="square"/>
+  <circle cx="176" cy="56" r="7" fill="#FF4D5E"/>
+  <circle cx="80" cy="200" r="7" fill="#4AF2A1"/>
+</svg>

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/Victor-Enginner/Energytropy/security/advisories/new
+    about: Report a security issue privately. Do not include working exploits or real keys in a public issue.
+  - name: OmniRoute issues
+    url: https://github.com/diegosouzapw/OmniRoute/issues
+    about: Gateway, provider adapter, or combo behavior belongs upstream.
+  - name: OpenCode docs
+    url: https://opencode.ai/docs/
+    about: Agent loop, permissions, and config schema reference.

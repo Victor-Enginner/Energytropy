@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+!.env.energytropy.example
+.energy/
+bench-results.json
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

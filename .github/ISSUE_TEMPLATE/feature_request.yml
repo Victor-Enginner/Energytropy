@@ -1,0 +1,35 @@
+name: Feature or policy idea
+description: Propose a new policy, eval task, capability, or workflow.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What workflow is blocked?
+      description: Describe the real situation, not just the feature you want.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Could an existing policy, config option, or eval already cover this?
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Catalog / provider
+        - Policy / planner
+        - OpenCode integration
+        - OmniRoute integration
+        - Doctor
+        - Evals
+        - Docs
+        - Other

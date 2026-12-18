@@ -1,0 +1,64 @@
+{
+  "name": "energytropy",
+  "version": "0.1.0",
+  "description": "A free-tier-first control plane for coding agents: provider catalog, routing policies, config generation, doctor, and smoke benchmarks.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "energy": "./bin/energy.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "dist",
+    "bin",
+    "config",
+    "docs",
+    "evals",
+    "README.md",
+    "README.pt-BR.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx src/index.ts",
+    "start": "node bin/energy.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "bench": "tsx src/index.ts bench",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "ai",
+    "coding-agent",
+    "opencode",
+    "omniroute",
+    "openbot",
+    "llm",
+    "free-tier",
+    "harness",
+    "router",
+    "developer-tools"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Victor-Enginner/Energytropy.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Victor-Enginner/Energytropy/issues"
+  },
+  "homepage": "https://github.com/Victor-Enginner/Energytropy#readme",
+  "dependencies": {
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,19 @@
+id: local-first
+description: Keep sensitive code on the machine whenever a local model can do the job.
+weights:
+  local: 0.35
+  reliability: 0.2
+  coding: 0.25
+  context: 0.1
+  speed: 0.05
+  free: 0.05
+filters:
+  require_tools: true
+  min_context: 64000
+  privacy: any
+  tiers:
+    - local
+    - free
+    - trial
+  exclude: []
+max_candidates: 6

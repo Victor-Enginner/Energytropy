@@ -1,0 +1,19 @@
+id: fast
+description: Low-latency edits and quick iterations.
+weights:
+  speed: 0.4
+  reliability: 0.2
+  coding: 0.2
+  context: 0.1
+  free: 0.05
+  local: 0.05
+filters:
+  require_tools: true
+  min_context: 32000
+  privacy: any
+  tiers:
+    - local
+    - free
+    - trial
+  exclude: []
+max_candidates: 5
