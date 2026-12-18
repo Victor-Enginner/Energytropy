@@ -7,6 +7,7 @@ doctor report, and a smoke benchmark. It does not sit in the request path.
 ```
 repo / PR                    your machine
 -------------------          -------------------------------------------------
+config/providers.yaml   -->  energy key/onboard -> keys (guide, verify, push)
 config/providers.yaml   -->  energy catalog  -->  table / JSON
 config/policies/*.yaml  -->  energy plan     -->  ordered fallback chain
                       \-->   energy init     -->  opencode.json + env template
@@ -20,13 +21,16 @@ config/policies/*.yaml  -->  energy plan     -->  ordered fallback chain
 | --- | --- | --- |
 | CLI | `src/cli.ts`, `src/index.ts`, `bin/energy.mjs` | Parse argv, dispatch, map errors to exit codes. |
 | Commands | `src/commands/*.ts` | One file per subcommand; thin orchestration only. |
-| Core | `src/core/*.ts` | Catalog loading/validation, policy loading, scoring, formatting, argv parsing, env rendering. |
+| Core | `src/core/*.ts` | Catalog loading/validation, policy loading, scoring, formatting, argv parsing, env rendering, local key file and verification, OmniRoute push. |
 | Integrations | `src/integrations/*.ts` | Pure generators for OpenCode config and OmniRoute setup notes. |
 | Data | `config/providers.yaml`, `config/policies/*.yaml`, `evals/smoke.jsonl` | Reviewable, versioned inputs. |
 | Tests | `tests/*.test.ts` | Unit tests for validation, scoring, config output, and benchmark parsing. |
 
-Core and integrations are pure functions or file reads. Only `doctor --network` and
-`bench` touch the network, and only when asked.
+Core and integrations are pure functions or file reads. Only key verification
+(`onboard`, `keys set`, `keys verify`, `doctor --verify-keys`), `keys push`, `doctor
+--network`, and `bench` touch the network or an external process, and only when asked.
+`keys set` and `onboard` write the single local key file (`~/.energytropy/env`, `0600`).
+See `docs/ONBOARDING.md` for the key flow.
 
 ## Runtime topology
 
@@ -69,6 +73,8 @@ No step mutates the catalog or writes files unless `--write`/`--output` is passe
 | `config/providers.yaml` | Repo-reviewed | Zod strict schema; unknown fields fail. |
 | `config/policies/*.yaml` | Repo-reviewed | Zod strict schema; numeric weights only. |
 | `.env` / environment | Untrusted | Read by name only; never printed or written with values. |
+| `~/.energytropy/env` | User-owned secret file | Written `0600` outside repos; read at startup without overriding shell env; values shown only masked. |
+| Provider verify response | Untrusted | Status/bodies parsed for key rejection only; raw text is never executed or printed wholesale. |
 | Gateway response (`doctor`, `bench`) | Untrusted | Parsed defensively; raw text is never executed. |
 | `evals/*.jsonl` | Repo-reviewed | Zod strict schema per line; invalid lines report line number. |
 
@@ -80,10 +86,11 @@ No step mutates the catalog or writes files unless `--write`/`--output` is passe
   If OpenCode changes its schema, this file and `tests/opencode.test.ts` move together.
 - `src/core/catalog.ts` and `src/core/policy.ts` are the only places that read YAML.
 
-## Non-goals for v0.1
+## Non-goals for v0.2
 
 - No proxy, no daemon, no database, no web UI.
-- No secret storage, no OAuth flows, no provider account management.
+- No OS keychain or secret manager: the local key file is a plain env file with
+  owner-only permissions. No OAuth flows and no automatic account creation.
 - No claim that free models equal paid frontier models on long agentic tasks.
 
 See `docs/adr/` for the decisions behind each boundary.

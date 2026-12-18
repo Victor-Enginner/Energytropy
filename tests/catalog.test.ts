@@ -120,6 +120,16 @@ describe("shipped repository data", () => {
         expect(model.verified_at, `${model.key} needs verified_at`).toBeTruthy();
       }
     }
+    for (const provider of catalog.providers) {
+      if (provider.auth) {
+        expect(provider.keys, `${provider.id} needs a keys block`).toBeTruthy();
+        expect(provider.keys?.url).toMatch(/^https:\/\//);
+        expect(provider.keys?.steps?.length ?? 0).toBeGreaterThan(0);
+        expect(provider.keys?.omniroute, `${provider.id} needs a keys.omniroute mapping`).toMatch(
+          /^[a-z0-9][a-z0-9-]*$/,
+        );
+      }
+    }
   });
 
   it("loads every shipped policy and excludes paid tiers by default", () => {

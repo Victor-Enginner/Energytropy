@@ -17,6 +17,16 @@ providers:
     tier: free                  # local | free | trial | paid (provider default)
     privacy: remote             # local | remote
     docs: https://console.groq.com/docs/openai
+    keys:                        # official key page + guided onboarding
+      url: https://console.groq.com/keys
+      effort: easy               # easy | phone | card | manual
+      omniroute: groq            # matching OmniRoute provider id
+      steps:
+        - "Sign up at console.groq.com (email, Google, or GitHub)."
+        - "Open API Keys, create a key, and copy it once — it is not shown again."
+    verify:                      # optional key verification hints
+      path: /models              # default /models; OpenRouter uses /key
+      # skip: "reason"           # do not verify over the network
     notes: "Short caveat shown in docs."
     models:
       - id: gpt-oss-120b        # stable local key; no slash
@@ -46,6 +56,12 @@ Rules enforced by Zod:
 - `coding`, `speed`, `reliability` are numbers between 0 and 5.
 - `context` is a positive integer; `output` is optional and positive.
 - `auth.type` is always `env`; API keys never appear in YAML.
+- Every provider with an `auth` block must also have a `keys` block: an official HTTPS
+  key page, an `effort` level, at least one step, and the matching OmniRoute provider id
+  (`keys.omniroute`). `tests/catalog.test.ts` enforces this so `energy keys guide`,
+  `energy onboard`, and `energy keys push` never show a dead end.
+- `verify.path` must be a path beginning with `/`; `verify.skip` explains why a key cannot
+  be checked with a plain `GET`.
 
 ## Rules for adding or changing a provider
 
@@ -61,20 +77,22 @@ Rules enforced by Zod:
 7. **One model per entry.** No wildcards; aliases get their own entry.
 8. Run `npm test` — `tests/catalog.test.ts` validates the real catalog through Zod.
 
-## Current snapshot (2026-12-17)
+## Current snapshot (2026-12-18)
 
-| Provider | Kind | Tier | Privacy | Auth env | Notes |
-| --- | --- | --- | --- | --- | --- |
-| Google AI Studio | openai-compatible | free | remote | `GEMINI_API_KEY` | Quotas vary; free content may improve Google products. |
-| Groq | openai-compatible | free | remote | `GROQ_API_KEY` | Very fast; small daily limits; model list rotates. |
-| NVIDIA NIM | openai-compatible | free | remote | `NVIDIA_API_KEY` | Phone verification common; 40 rpm on free catalog. |
-| Cloudflare Workers AI | openai-compatible | free | remote | `CLOUDFLARE_API_TOKEN` | Replace `ACCOUNT_ID` in `base_url`; 10k Neurons/day. |
-| OpenRouter | gateway | free | remote | `OPENROUTER_API_KEY` | Use `:free` models; 20 rpm, 50 rpd below 10 credits. |
-| Kilo Gateway | gateway | free | remote | none (anonymous) | 200 req/hour per IP. |
-| Z.ai | openai-compatible | free | remote | `ZAI_API_KEY` | GLM Flash free on international site; concurrency cap. |
-| Cerebras | openai-compatible | trial | remote | `CEREBRAS_API_KEY` | $5 trial credit; card commonly required. |
-| Ollama | local | local | local | none | Set `num_ctx >= 64k`; hardware-bound. |
-| LM Studio | local | local | local | none | Start local server; tool support depends on model. |
+| Provider | Kind | Tier | Privacy | Auth env | Effort | OmniRoute | Key page | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Google AI Studio | openai-compatible | free | remote | `GEMINI_API_KEY` | easy | `gemini` | <https://aistudio.google.com/apikey> | Quotas vary; free content may improve Google products. |
+| Groq | openai-compatible | free | remote | `GROQ_API_KEY` | easy | `groq` | <https://console.groq.com/keys> | Very fast; small daily limits; key is shown once. |
+| NVIDIA NIM | openai-compatible | free | remote | `NVIDIA_API_KEY` | phone | `nvidia` | <https://build.nvidia.com/settings/api-keys> | Phone verification common; 40 rpm; `/models` is public so verify is skipped. |
+| Cloudflare Workers AI | openai-compatible | free | remote | `CLOUDFLARE_API_TOKEN` | manual | `cloudflare-ai` | <https://dash.cloudflare.com/profile/api-tokens> | Replace `ACCOUNT_ID` in `base_url`; 10k Neurons/day. |
+| OpenRouter | gateway | free | remote | `OPENROUTER_API_KEY` | easy | `openrouter` | <https://openrouter.ai/settings/keys> | Use `:free` models; 20 rpm, 50 rpd below 10 credits; verify uses `/key`. |
+| Kilo Gateway | gateway | free | remote | none (anonymous) | — | — | — | 200 req/hour per IP. |
+| Z.ai | openai-compatible | free | remote | `ZAI_API_KEY` | easy | `zai` | <https://z.ai/manage-apikey/apikey-list> | GLM Flash free on international site; concurrency cap. |
+| Cerebras | openai-compatible | trial | remote | `CEREBRAS_API_KEY` | card | `cerebras` | <https://cloud.cerebras.ai/> | $5 trial credit; card commonly required. |
+| Ollama | local | local | local | none | — | — | — | Set `num_ctx >= 64k`; hardware-bound. |
+| LM Studio | local | local | local | none | — | — | — | Start local server; tool support depends on model. |
+
+See [`ONBOARDING.md`](ONBOARDING.md) for the guided key flow and troubleshooting.
 
 ## Caveats to repeat
 
@@ -83,7 +101,7 @@ Rules enforced by Zod:
 - Some providers rotate model ids. If an `upstream` stops resolving, open an issue with
   the provider's current id.
 - Cloudflare requires editing `ACCOUNT_ID` in the catalog locally, or setting the full
-  URL in your gateway; Energytropy does not substitute env vars into `base_url` in v0.1.
+  URL in your gateway; Energytropy does not substitute env vars into `base_url` yet.
 
 ## Removing a provider
 

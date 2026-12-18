@@ -6,12 +6,22 @@ with the models you route to.
 
 ## Secrets
 
-- **Storage:** environment variables only. `auth.type` is always `env` in the catalog;
-  the schema has no field for an inline key.
+- **Storage:** shell environment variables, or the owner-only local file
+  `~/.energytropy/env` written by `energy keys set` / `energy onboard` (mode `0600` on
+  POSIX; `ENERGYTROPY_HOME` overrides the directory). Precedence at CLI startup: shell
+  environment > `~/.energytropy/env` > `./.env`; existing shell values are never
+  overwritten. `auth.type` is always `env` in the catalog; the schema has no field for an
+  inline key.
 - **Templates:** `energy init` writes `.env.energytropy.example` containing **names
   only**, never values. `.env` and `.env.*` are git-ignored (except the template).
-- **Output:** `doctor` reports only whether an env var is set. `plan` and `catalog` never
-  read env values. `bench --json` prints the report, not the key.
+- **Output:** `energy keys` shows keys only masked (`AIza…cdef`). Keys are entered through
+  a hidden prompt or stdin, never as command-line arguments, and `energy keys push`
+  streams them to OmniRoute over stdin with redacted error output. `doctor` reports only
+  whether an env var is set. `plan` and `catalog` never read env values. `bench --json`
+  prints the report, not the key.
+- **Verification calls:** `energy onboard`, `energy keys set`, `energy keys verify`, and
+  `energy doctor --verify-keys` send one `GET` request with the key as a Bearer token to
+  the provider's own endpoint. No key is sent anywhere else.
 - **Logs and errors:** `ENERGYTROPY_DEBUG=1` prints a stack trace to stderr; do not
   enable it on a shared screen when debugging auth failures.
 
@@ -23,9 +33,13 @@ not enough.
 | Command | Network access |
 | --- | --- |
 | `catalog`, `plan`, `init`, `version`, `help` | None. |
+| `onboard`, `keys set` (unless `--no-verify`) | One `GET` verification request to the provider whose key is being saved. |
+| `keys verify`, `doctor --verify-keys` | One `GET /models` (or `/key` for OpenRouter) per saved key, to its provider. |
+| `keys push` | Local `omniroute` CLI only (which then stores the key in OmniRoute's database). |
 | `doctor --network` or `doctor --gateway URL` | `GET <gateway>/models` with optional bearer key. |
 | `bench` | `POST <gateway>/chat/completions` for each task. |
 | `doctor` without network flags | None. |
+| `keys list`, `keys guide`, `keys verify` with no saved keys | None. |
 | `bench --dry-run` | None. |
 
 No prompt is sent anywhere unless you run `bench`.
@@ -72,10 +86,13 @@ OpenCode and OpenBot can run commands. This is the larger risk surface.
 - The catalog rejects providers that rely on cookie scraping, account sharing, or ToS
   violations. Those are not “free tiers”.
 
-## Known limitations (v0.1)
+## Known limitations (v0.2)
 
 - No redaction of `bench` output: `content` and error bodies are written to the report
   file. Store reports accordingly.
-- `doctor` checks only `GET /models`; it does not verify each provider key behind the
-  gateway.
+- `doctor --verify-keys` checks provider endpoints directly; NVIDIA NIM cannot be verified
+  with a plain `GET` and Cloudflare is skipped until `ACCOUNT_ID` is replaced.
+- The key file is plain text with owner-only permissions, not an OS keychain.
+- `keys push` depends on the installed OmniRoute CLI version accepting
+  `providers add --credential-stdin`; the dashboard paste path always works.
 - No sandboxing is performed by Energytropy; that is delegated to the agent and OS.

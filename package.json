@@ -1,7 +1,7 @@
 {
   "name": "energytropy",
-  "version": "0.1.0",
-  "description": "A free-tier-first control plane for coding agents: provider catalog, routing policies, config generation, doctor, and smoke benchmarks.",
+  "version": "0.2.0",
+  "description": "A free-tier-first control plane for coding agents: guided onboarding, provider catalog, routing policies, config generation, doctor, and smoke benchmarks.",
   "license": "MIT",
   "type": "module",
   "bin": {

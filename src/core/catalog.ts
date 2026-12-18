@@ -51,6 +51,25 @@ const ProviderSchema = z
       })
       .strict()
       .optional(),
+    keys: z
+      .object({
+        url: z.string().url(),
+        effort: z.enum(["easy", "phone", "card", "manual"]).default("easy"),
+        steps: z.array(z.string().min(1)).optional(),
+        omniroute: z
+          .string()
+          .regex(/^[a-z0-9][a-z0-9-]*$/)
+          .optional(),
+      })
+      .strict()
+      .optional(),
+    verify: z
+      .object({
+        path: z.string().regex(/^\/[A-Za-z0-9/_-]*$/).optional(),
+        skip: z.string().min(1).optional(),
+      })
+      .strict()
+      .optional(),
     tier: TierSchema,
     privacy: PrivacySchema,
     docs: z.string().url().optional(),

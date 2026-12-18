@@ -20,8 +20,9 @@ provedores, políticas explícitas de roteamento, geração de config para OpenC
 um `doctor` e um smoke benchmark pequeno. Ele **compõe** ferramentas que já funcionam
 em vez de reescrever mais um gateway.
 
-> **Status:** `v0.1.0` — o CLI está funcional e testado. O catálogo de provedores é um
-> retrato datado, não uma promessa. Free tiers mudam; verifique antes de confiar.
+> **Status:** `v0.2.0` — o CLI está funcional e testado, e o onboarding cobre obter,
+> salvar, verificar e enviar chaves de free tiers. O catálogo de provedores é um retrato
+> datado, não uma promessa. Free tiers mudam; verifique antes de confiar.
 
 ---
 
@@ -43,6 +44,8 @@ O Energytropy transforma essa pilha num pequeno control plane revisável.
 
 | Comando | O que responde |
 | --- | --- |
+| `energy onboard` | Como pego as duas chaves free iniciais sem me perder? |
+| `energy keys` | Qual chave está definida, ela funciona, onde fica salva e como envio ao OmniRoute? |
 | `energy catalog` | Quais modelos free existem agora, com contexto, tools, limites e fonte? |
 | `energy plan` | Para uma tarefa e um orçamento de contexto, quais modelos tentar, em que ordem, e por quê? |
 | `energy init` | Qual `opencode.json` e qual setup de OmniRoute usar? |
@@ -56,8 +59,8 @@ O Energytropy transforma essa pilha num pequeno control plane revisável.
 - **Não promete qualidade de fronteira de graça.** Free tiers são limitados, instáveis e
   às vezes treinam com seus prompts. Os últimos 10–30% do trabalho agêntico pesado ainda
   pertencem aos modelos pagos de fronteira.
-- **Não é um cofre de segredos.** Chaves ficam no ambiente ou no keychain do SO. Nada é
-  commitado.
+- **Não é um cofre de segredos.** Chaves ficam no ambiente ou em `~/.energytropy/env`
+  (somente o dono lê, fora de qualquer repositório). Nada é commitado ou impresso.
 - **Não é um leaderboard.** O smoke bench prova que o encanamento funciona; não prova que
   um modelo é melhor que outro.
 
@@ -74,7 +77,7 @@ flowchart LR
 
   subgraph Agente["Agente"]
     O[OpenCode<br/>terminal / ACP]
-    C[Energytropy CLI<br/>catalog · plan · init · doctor · bench]
+    C[Energytropy CLI<br/>onboard · keys · catalog · plan · init · doctor · bench]
   end
 
   subgraph Plano["Data plane"]
@@ -138,6 +141,30 @@ npm link          # opcional, expõe o comando `energy`
 Windows PowerShell funciona igual. Se `npm link` for bloqueado por política, use
 `npm run dev -- <comando>`.
 
+### Onboarding guiado (comece aqui)
+
+```bash
+energy onboard --open
+```
+
+Duas chaves free cobrem a maior parte do trabalho de código: **Google AI Studio**
+(contexto longo, visão) e **Groq** (edições muito rápidas). O `energy onboard` abre cada
+página oficial de chave, pede a chave com entrada oculta, verifica com uma única
+requisição e salva em `~/.energytropy/env` (`0600`, fora de qualquer repositório). Prefere
+um passo por vez?
+
+```bash
+energy keys                    # tabela: provedor, env var, definida/faltando, esforço, página
+energy keys guide --open       # passo a passo dos provedores iniciais
+energy keys set groq           # prompt oculto, verifica e salva
+energy keys verify             # recheca todas as chaves salvas
+energy keys push               # envia as chaves salvas para um OmniRoute rodando
+```
+
+Nenhuma conta? Use **Ollama** ou **LM Studio** locais, ou o **Kilo Gateway** anônimo — sem
+chave. Os passos de cada provedor, o esforço (fácil / telefone / cartão) e o troubleshooting
+estão em [`docs/ONBOARDING.md`](docs/ONBOARDING.md) (em inglês).
+
 ### Veja o que é grátis
 
 ```bash
@@ -187,7 +214,8 @@ omniroute
 
 No dashboard do OmniRoute:
 
-1. Conecte pelo menos três provedores free.
+1. Conecte pelo menos três provedores free — ou rode `energy keys push` antes para
+   entregar as chaves salvas pelo `energy onboard`.
 2. Esconda modelos pagos em **Settings → Routing**.
 3. Crie uma endpoint key.
 4. Mantenha o gateway em `127.0.0.1`.
@@ -205,7 +233,7 @@ $env:OMNIROUTE_API_KEY="..."
 ### Verifique
 
 ```bash
-energy doctor --gateway http://127.0.0.1:20128/v1 --network
+energy doctor --verify-keys --gateway http://127.0.0.1:20128/v1 --network
 energy bench --base-url http://127.0.0.1:20128/v1 --model auto/coding:free
 ```
 
@@ -215,15 +243,22 @@ energy bench --base-url http://127.0.0.1:20128/v1 --model auto/coding:free
 
 | Comando | Descrição |
 | --- | --- |
+| `energy onboard [--open] [--no-verify] [--dry-run]` | Setup guiado das duas chaves iniciais, com verificação e entrada oculta. |
+| `energy keys [list] [--json]` | Tabela de status: env var, definida/faltando, esforço, página da chave. |
+| `energy keys guide [id...] [--all] [--open]` | Página oficial e passos ordenados de um ou mais provedores. |
+| `energy keys set <provider> [--no-verify] [--force] [--out FILE]` | Verifica (quando aplicável) e salva a chave em `~/.energytropy/env` via prompt oculto ou stdin. |
+| `energy keys verify [--json]` | Checa cada chave salva contra o provedor; exit 1 se alguma for rejeitada. |
+| `energy keys push [id...] [--dry-run]` | Adiciona as chaves salvas a um OmniRoute rodando via `omniroute providers add --credential-stdin`. |
 | `energy catalog [--free] [--local] [--tools] [--vision] [--min-context N] [--provider ID] [--json]` | Lista o catálogo normalizado. |
 | `energy plan [--task coding\|reasoning\|fast\|vision\|chat] [--context N] [--policy ID] [--privacy any\|local\|remote] [--limit N] [--json] [--write FILE]` | Pontua e ordena candidatos; imprime a cadeia de fallback. |
 | `energy init [--target opencode\|omniroute\|all] [--base-url URL] [--model ID] [--output DIR] [--force] [--dry-run]` | Gera OpenCode, OmniRoute e templates de env. |
-| `energy doctor [--gateway URL] [--network] [--json]` | Checa Node, catálogo, env vars, comandos e saúde do gateway. |
+| `energy doctor [--verify-keys] [--gateway URL] [--network] [--json]` | Checa Node, catálogo, env vars, chaves salvas, comandos e saúde do gateway. |
 | `energy bench [--base-url URL] [--model ID] [--tasks FILE] [--out FILE] [--dry-run] [--json] [--allow-fail]` | Roda o smoke benchmark JSONL. |
 | `energy version` | Mostra a versão do CLI. |
 
-Todos os comandos são determinísticos e offline por padrão, exceto `doctor --network` e
-`bench`. Nenhum prompt sai da sua máquina a menos que você rode `bench`.
+Todos os comandos são determinísticos e offline por padrão, exceto `doctor --network`,
+`keys verify` / `keys set` / `onboard` (verificação), `keys push` e `bench`. Nenhum prompt
+sai da sua máquina a menos que você rode `bench`.
 
 ---
 
@@ -327,7 +362,8 @@ real, um teste que falha, uma revisão real. Veja [`docs/EVALS.md`](docs/EVALS.m
 
 ## Segurança
 
-- **Sem segredos no git.** Chaves são lidas apenas de variáveis de ambiente.
+- **Sem segredos no git.** Chaves são lidas de variáveis de ambiente ou do arquivo
+  `~/.energytropy/env` (somente o dono lê) e aparecem só em forma mascarada.
 - **Free tiers não são privados.** Muitos registram ou treinam com prompts. Não envie
   código de cliente, credenciais ou dados pessoais.
 - **Prompt injection é real.** Um repositório pode conter texto que instrui o agente a
@@ -361,10 +397,12 @@ monoespaçada em primeiro lugar.
 
 ## Roadmap
 
-- **v0.1 (atual):** catálogo, políticas, planejador, gerador de config, doctor, smoke bench.
-- **v0.2:** ledger local de uso, cache de saúde de provedores, mais provedores free, JSON
+- **v0.1:** catálogo, políticas, planejador, gerador de config, doctor, smoke bench.
+- **v0.2 (atual):** onboarding guiado — `energy onboard`, `energy keys`
+  (list/guide/set/verify/push) e `doctor --verify-keys`.
+- **v0.3:** ledger local de uso, cache de saúde de provedores, mais provedores free, JSON
   Schema do catálogo, `energy eval` com tarefas de repositório.
-- **v0.3:** modo proxy opcional só se evals provarem que o OmniRoute é insuficiente;
+- **v0.4:** modo proxy opcional só se evals provarem que o OmniRoute é insuficiente;
   receitas de time para planejador/executor/revisor.
 - **v1.0:** schema de config estável, API de plugins, CI em Windows/macOS/Linux, releases
   assinadas.

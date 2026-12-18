@@ -3,7 +3,7 @@
 Versions are small and deliberate. A version ships only when its "done" checks pass on
 Windows, macOS, and Linux.
 
-## v0.1 — control plane (current)
+## v0.1 — control plane
 
 Done:
 
@@ -14,12 +14,30 @@ Done:
 - OmniRoute setup guide and env template generation.
 - Smoke eval file and JSONL runner with JSON report.
 - Unit tests for catalog, policy, planner, OpenCode output, bench parsing.
-- CI workflow for typecheck, test, build.
+- CI workflow for typecheck, test, build (Windows/macOS/Linux, Node 22 and 24).
 
 Explicitly not in v0.1: proxy, daemon, UI, secret storage, automatic OmniRoute
 provisioning.
 
-## v0.2 — memory and honesty
+## v0.2 — onboarding (current)
+
+Shipped:
+
+- `energy onboard`: guided, one-provider-at-a-time setup for two free starter keys
+  (Google AI Studio + Groq), with official key pages, hidden input, verification, and
+  masked save to `~/.energytropy/env`.
+- `energy keys list | guide | set | verify | push`: inspect key status, get step-by-step
+  instructions, save from a hidden prompt or stdin, verify saved keys against each
+  provider, and hand them to a running OmniRoute over stdin.
+- `energy doctor --verify-keys`: verify saved keys and fail on rejected ones.
+- Catalog `keys` and `verify` metadata for every key-based provider, including effort
+  level and OmniRoute provider id.
+- `docs/ONBOARDING.md` with the zero-account path, troubleshooting, and security notes.
+
+Explicitly not in v0.2: automatic account creation, OAuth device flows for providers,
+secret storage in an OS keychain, automatic OmniRoute combo export.
+
+## v0.3 — memory and honesty
 
 - Local usage ledger: record per-provider requests/tokens from `bench` and a small
   `energy usage` report, stored under `.energy/` (git-ignored).
@@ -29,9 +47,8 @@ provisioning.
 - JSON Schema export for `providers.yaml` so editors validate it without running the CLI.
 - `energy eval` that wraps `bench` with per-repository task files and a tokens-per-pass
   column.
-- Windows/macOS/Linux CI matrix.
 
-## v0.3 — recipes
+## v0.4 — recipes
 
 - Team recipes for planner / executor / reviewer across different providers (to avoid
   burning one quota).

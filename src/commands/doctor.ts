@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { flagBool, flagString, type ParsedArgs } from "../core/args.js";
 import { flattenCatalog, loadCatalog } from "../core/catalog.js";
 import { color, statusLabel, table } from "../core/format.js";
+import { verifyAllKeys } from "../core/keys.js";
 import type { Catalog } from "../core/types.js";
 import { OMNIROUTE_DEFAULT_BASE_URL } from "../integrations/omniroute.js";
 
@@ -87,6 +88,23 @@ export async function runDoctor(args: ParsedArgs): Promise<number> {
         status: process.env[name] ? "ok" : "warn",
         detail: process.env[name] ? "set" : "not set (provider unavailable)",
       });
+    }
+
+    if (flagBool(args, "verify-keys")) {
+      const keyChecks = await verifyAllKeys(catalog.providers);
+      for (const keyCheck of keyChecks) {
+        if (keyCheck.detail === "not set" || keyCheck.detail === "no key needed") continue;
+        checks.push({
+          name: `key:${keyCheck.providerId}`,
+          status:
+            keyCheck.status === "ok"
+              ? "ok"
+              : keyCheck.status === "invalid"
+                ? "fail"
+                : "warn",
+          detail: keyCheck.detail,
+        });
+      }
     }
   }
 

@@ -35,6 +35,24 @@ export interface ModelSpec {
   verified_at?: string;
 }
 
+export interface KeysInfo {
+  /** Page where the user creates an API key. */
+  url: string;
+  /** Rough friction: easy (email/social login), phone (SMS verification), card (payment method), manual (extra steps). */
+  effort: "easy" | "phone" | "card" | "manual";
+  /** Short, ordered steps shown by `energy keys guide` and `energy onboard`. */
+  steps?: string[];
+  /** Matching provider id in OmniRoute (for `energy keys push`). */
+  omniroute?: string;
+}
+
+export interface VerifyInfo {
+  /** Path appended to base_url for a GET key check. Defaults to "/models". */
+  path?: string;
+  /** When set, the provider is not verified over the network and this is the reason shown. */
+  skip?: string;
+}
+
 export interface Provider {
   id: string;
   name: string;
@@ -44,6 +62,8 @@ export interface Provider {
     type: "env";
     name: string;
   };
+  keys?: KeysInfo;
+  verify?: VerifyInfo;
   tier: Tier;
   privacy: Privacy;
   docs?: string;

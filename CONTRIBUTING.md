@@ -42,6 +42,9 @@ Edit `config/providers.yaml`. Keep the entry shape in `docs/PROVIDERS.md`. Check
 - `id` is lowercase `a-z0-9-`; model `id` has no slash; `upstream` is the exact id the
   provider expects.
 - `auth.type` is `env` and `auth.name` is the env var the provider documents.
+- Add a `keys` block: official key page URL, `effort`, at least one step, and the
+  matching `omniroute` provider id. Add `verify.skip` with a reason only when a plain
+  `GET` cannot validate the key (for example a public `/models` endpoint).
 - `tier` is `free` only for a real, official free tier. Trial credit → `trial`.
 - `source` (model) and `docs` (provider) are URLs; `verified_at` is today’s date in
   `YYYY-MM-DD`.
@@ -58,8 +61,8 @@ a row to the tables in `README.md`, `README.pt-BR.md`, and `docs/ROUTING.md`.
 ## Adding or changing code
 
 - TypeScript strict; keep `noUncheckedIndexedAccess` happy.
-- Core and integrations are pure functions or file reads; only `doctor --network` and
-  `bench` may touch the network.
+- Core and integrations are pure functions or file reads; only key verification, `keys
+  push`, `doctor --network`, and `bench` may touch the network or an external process.
 - Errors are one clear sentence plus the fix. No stack traces unless
   `ENERGYTROPY_DEBUG=1`.
 - New behavior comes with a test in `tests/`. If you change scoring, change

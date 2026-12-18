@@ -60,11 +60,13 @@ export function runInit(args: ParsedArgs): number {
 
   if (!dryRun) {
     console.log("\nNext steps:");
-    console.log("  1. npm install -g omniroute && omniroute");
-    console.log("  2. Connect free providers and create an endpoint key.");
-    console.log("  3. Copy .env.energytropy.example to .env and set OMNIROUTE_API_KEY.");
-    console.log("  4. energy doctor --gateway " + baseUrl + " --network");
-    console.log("  5. energy bench --base-url " + baseUrl + " --model " + model);
+    console.log("  1. energy onboard            (get and verify the two free starter keys)");
+    console.log("  2. npm install -g omniroute && omniroute");
+    console.log("  3. energy keys push          (send saved keys to OmniRoute, or paste in the dashboard)");
+    console.log("  4. Hide paid models in OmniRoute: Settings -> Routing; create an endpoint key.");
+    console.log("  5. Set OMNIROUTE_API_KEY (export or ~/.energytropy/env).");
+    console.log("  6. energy doctor --gateway " + baseUrl + " --network");
+    console.log("  7. energy bench --base-url " + baseUrl + " --model " + model);
   }
 
   return 0;
